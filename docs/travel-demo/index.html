@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旅行档案 · 把自己的朋友圈做成一份旅行档案</title>
+<meta name="description" content="选一段时间，一条命令，在本机把自己的朋友圈按地点整理成一份可以离线打开的旅行档案。不联网，不上传。">
+<style>
+:root{--paper:#f1ede4;--ink:#1e2925;--muted:#69706a;--line:#c9c4b8;--accent:#d45f3f;--max:1040px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Courier New',ui-monospace,monospace;font-size:14px;line-height:1.75}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.14;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E")}
+.masthead,main,footer{max-width:var(--max);margin:auto;padding:0 22px}
+.masthead{display:flex;justify-content:space-between;align-items:center;min-height:72px;border-bottom:1px solid var(--line)}
+.brand{color:var(--ink);text-decoration:none;letter-spacing:.18em;font-weight:700}
+.edition{color:var(--muted);font-size:10px;letter-spacing:.14em}
+.hero{padding:80px 0 56px;border-bottom:1px solid var(--line)}
+.eyebrow{margin:0 0 20px;color:var(--accent);font-size:11px;letter-spacing:.2em}
+h1{max-width:16em;margin:0 0 26px;font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:clamp(38px,5.6vw,72px);line-height:1.14;letter-spacing:-.03em}
+.dek{max-width:34em;margin:0;color:var(--muted);font-size:15px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:38px}
+.button{display:inline-block;padding:12px 18px;background:var(--ink);color:var(--paper);text-decoration:none;font-size:12px;letter-spacing:.08em}
+.text-link{color:var(--ink);font-size:12px;text-decoration:none;border-bottom:1px solid var(--ink)}
+.peek{padding:48px 0 64px;border-bottom:1px solid var(--line)}
+.peek-frame{position:relative;display:block;height:780px;overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:0 18px 40px rgba(30,41,37,.1);color:var(--paper);text-decoration:none}
+.peek-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.peek-frame span{position:absolute;right:14px;bottom:14px;padding:6px 10px;background:var(--ink);font-size:11px;letter-spacing:.06em}
+.peek-note{margin:14px 0 0;color:var(--muted);font-size:12px}
+.section{padding:64px 0;border-bottom:1px solid var(--line)}
+.heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin:0 0 36px}
+h2{margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:34px;letter-spacing:-.02em}
+.heading span{color:var(--muted);font-size:11px;letter-spacing:.1em}
+.steps{margin:0;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:20px;padding:26px 0;border-top:1px solid var(--line)}
+.steps .no{font-family:Georgia,'Times New Roman',serif;font-size:34px;line-height:1.1;color:var(--accent)}
+.steps h3{margin:0 0 6px;font-size:14px}
+.steps p{max-width:40em;margin:0 0 12px}
+.step-command{position:relative}
+pre{margin:0;padding:14px 16px;overflow-x:auto;background:var(--ink);color:var(--paper);font:13px/1.7 'Courier New',ui-monospace,monospace;white-space:pre}
+.copy{position:absolute;top:8px;right:8px;padding:3px 9px;border:1px solid var(--paper);background:var(--ink);color:var(--paper);font:11px 'Courier New',ui-monospace,monospace;cursor:pointer;opacity:0}
+.step-command:hover .copy,.copy:focus-visible{opacity:1}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.split h2{margin-bottom:20px;font-size:28px}
+.split ul,.limits ul{margin:0;padding:0;list-style:none}
+.split li,.limits li{padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.split li::before{content:"—";margin-right:10px;color:var(--accent)}
+.limits ul{max-width:46em;color:var(--muted)}
+.limits a{color:var(--ink)}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;padding:28px 22px 44px;color:var(--muted);font-size:11px;letter-spacing:.08em}
+footer a{color:var(--ink)}
+@media(max-width:760px){.peek-frame{height:720px}.steps li{grid-template-columns:minmax(0,1fr);gap:6px}.split{grid-template-columns:1fr;gap:8px}.copy{opacity:1}}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<header class="masthead"><a class="brand" href="https://github.com/Puss-M/wechat-cli">wechat-cli</a><span class="edition">旅行档案 · 在本机生成</span></header>
+<main>
+  <section class="hero">
+    <p class="eyebrow">朋友圈 · 离线小工具</p>
+    <h1>把自己的朋友圈，<br>做成一份旅行档案。</h1>
+    <p class="dek">选一段时间，一条命令，从这台电脑的微信缓存里读出你自己的朋友圈，把带地点的记录连成行程，生成一个可以离线打开的网页。不联网，不上传。</p>
+    <div class="actions">
+      <a class="button" href="./travel.html">看合成示例</a>
+      <a class="text-link" href="#how">怎么生成我的一份</a>
+    </div>
+  </section>
+
+  <section class="peek">
+    <a class="peek-frame" href="./travel.html" aria-label="打开完整的合成示例">
+      <iframe src="./travel.html" title="旅行档案示例" loading="lazy" sandbox="allow-same-origin" scrolling="no" tabindex="-1"></iframe>
+      <span>打开完整示例 →</span>
+    </a>
+    <p class="peek-note">示例由程序生成的虚构数据做成：人物、文字、地点打卡和图片都不是真的。你自己生成的一份，长这个样子。</p>
+  </section>
+
+  <section class="section" id="how">
+    <div class="heading"><h2>三步，生成你的一份</h2><span>Windows + 微信 4.x · 需要 Python 3.10 以上</span></div>
+    <ol class="steps">
+      <li>
+        <span class="no" aria-hidden="true">01</span>
+        <div>
+          <h3>安装</h3>
+          <p>从 GitHub 下载源码 ZIP 并解压，在解压后的目录里打开 PowerShell（验证过的版本是 Python 3.12）：</p>
+          <div class="step-command"><pre><code>py -3.12 -m pip install .</code></pre><button class="copy" type="button">复制</button></div>
+        </div>
+      </li>
+      <li>
+        <span class="no" aria-hidden="true">02</span>
+        <div>
+          <h3>初始化一次</h3>
+          <p>先登录电脑微信并保持它开着。这一步会在本机检测微信数据目录、提取数据库密钥，配置保存在 <code>~/.wechat-cli/</code>：</p>
+          <div class="step-command"><pre><code>wechat-cli init</code></pre><button class="copy" type="button">复制</button></div>
+        </div>
+      </li>
+      <li>
+        <span class="no" aria-hidden="true">03</span>
+        <div>
+          <h3>生成</h3>
+          <p>把日期换成你想要的一段时间。跑完会自动在浏览器里打开；网页里嵌着照片，一个文件就能存下来或发给自己。</p>
+          <div class="step-command"><pre><code>wechat-cli travel --start 2026-06-01 --end 2026-09-30 --open</code></pre><button class="copy" type="button">复制</button></div>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="section split">
+    <div>
+      <h2>它会做</h2>
+      <ul>
+        <li>只读取当前账号在本机缓存里的朋友圈，并逐条核对作者</li>
+        <li>把一段时间里带地点的记录连成行程，列出常驻城市和去过的地方</li>
+        <li>把归档里的照片直接嵌进网页，离线也能看</li>
+        <li>把没有纳入的记录、没嵌进去的照片和张数写在“数据说明”里</li>
+      </ul>
+    </div>
+    <div>
+      <h2>它不会做</h2>
+      <ul>
+        <li>不联网，不上传：没有服务器，也不需要注册任何账号</li>
+        <li>不替你写心情或故事。手记要自己写，工具原样放进去</li>
+        <li>不恢复已经不在这台电脑上的帖子和图片</li>
+        <li>不猜路线。没有地点的记录不参与行程推断</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section limits">
+    <h2>先知道这些</h2>
+    <ul>
+      <li>目前只在 Windows + 微信 4.x 上验证过；其他系统、微信版本和电脑还没有独立验证。</li>
+      <li>能读到多少，取决于这台电脑的微信缓存。朋友圈翻得越少，缓存里有的越少。</li>
+      <li>生成的网页里有你的朋友圈文字、地点和照片，只保存在本机。分享或上传之前，请先自己看一遍。</li>
+      <li>请只处理自己有权访问的数据，并遵守适用法律和微信相关条款。完整说明见 <a href="https://github.com/Puss-M/wechat-cli/blob/main/README_CN.md">仓库 README</a>。</li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <span>wechat-cli · Apache-2.0</span>
+  <span>本页的示例档案为合成数据</span>
+  <a href="https://github.com/Puss-M/wechat-cli">GitHub 仓库</a>
+</footer>
+<script>
+(function () {
+  function fallbackCopy(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    var ok = document.execCommand('copy');
+    document.body.removeChild(area);
+    return ok;
+  }
+  document.querySelectorAll('.copy').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var text = button.parentElement.querySelector('code').textContent;
+      var done = function () {
+        var previous = button.textContent;
+        button.textContent = '已复制';
+        setTimeout(function () { button.textContent = previous; }, 1600);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        fallbackCopy(text);
+        done();
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
