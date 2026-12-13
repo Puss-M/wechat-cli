@@ -99,6 +99,40 @@ wechat-cli moments-ui --confirm-own --max-pages 300 --output .\my-moments-ui.jso
 
 为避免覆盖文件，输出文件已存在时命令会停止。再次导出前请更换文件名或自行移走旧文件。
 
+### 把自己的朋友圈做成旅行档案
+
+旅行档案按时间段读取归档里本人的朋友圈，把带地点的记录整理成行程、地点和按月时间线，生成一个可以离线打开的网页。照片从归档里读取并直接嵌进网页（默认最多 8 MB，`--photo-budget 0` 表示不嵌入）；网页不引用外部字体、脚本或图片地址，也不联网。
+
+最省事的是一条命令完成导出、归档和生成（需要先 `wechat-cli init`）：
+
+~~~powershell
+wechat-cli travel --start 2026-06-01 --end 2026-09-30 --open
+~~~
+
+文件在 `~/.wechat-cli/travel/<start>_<end>/`，重复运行会沿用同一个归档并更新网页。已经有归档时可以直接生成：
+
+~~~powershell
+wechat-cli report --archive-dir .\my-moments-archive --kind travel --start 2026-06-01 --end 2026-09-30
+wechat-cli report --archive-dir .\my-moments-archive --kind travel --start 2026-06-01 --end 2026-09-30 --title "夏天出门记" --narrative-file .\notes.txt
+~~~
+
+不填 `--start` 和 `--end` 时，取归档中本人记录的最早和最晚日期。`--narrative-file` 是自己写好的手记（UTF-8 文本，按空行分段），会原文放进网页并标注为“作者手记”；工具不会替你生成心情或故事。
+
+规则和边界：
+
+- 只纳入通过 XML 作者验证的记录，以及采集时确认过属于本人的界面采集记录。归属不明、日期无法确定和时间段之外的记录会在“数据说明”里计数，不进入档案。
+- 常驻城市按带地点记录里出现最多的城市推断（至少 2 条且是唯一最多）。离开常驻城市的连续打卡算一段行程，回到常驻城市发帖或间隔超过 7 天则断开。行程是从打卡推断的，不是真实路线；没有地点的记录不参与推断。
+- 单张照片超过 2 MB、格式不是 JPEG/PNG/GIF/WebP，或超出预算时不嵌入，网页会写明未嵌入的张数和原因；没有本地文件的图片同样会标注。
+- 网页里有自己的朋友圈文字、地点和照片，只保存在本机。分享或上传前请先自己看一遍。
+
+想先看效果，可以生成一份完全虚构的示例，不含任何真实数据：
+
+~~~powershell
+wechat-cli synthetic-demo --output-dir .\travel-demo --start 2026-06-01 --end 2026-09-30
+~~~
+
+示例目录里有 `moments.json`、程序生成的图片、一个归档和 `旅行档案-示例.html`。示例记录都标记为 `synthetic`，页面顶部会显示“合成示例数据”；归档里一旦出现真实记录，合成记录就不会再被当作本人朋友圈。
+
 ### 保存可查看的图片
 
 有两种可选方式：

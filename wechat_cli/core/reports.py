@@ -90,13 +90,15 @@ def _epoch_datetime(record: dict) -> datetime:
         try:
             if value.upper() in {"UTC", "GMT", "Z"}:
                 tz = timezone.utc
-            elif re.fullmatch(r"[+-]\d{2}:?\d{2}", value):
-                sign = 1 if value[0] == "+" else -1
-                digits = value[1:].replace(":", "")
-                from datetime import timedelta
-                tz = timezone(sign * timedelta(hours=int(digits[:2]), minutes=int(digits[2:])))
             else:
-                tz = ZoneInfo(value)
+                # 固定时区的 tzname() 形如 "UTC+08:00"；也接受 "+08:00"、"+0800"
+                match = re.fullmatch(r"(?:UTC|GMT)?([+-]\d{2}):?(\d{2})", value.upper())
+                if match:
+                    from datetime import timedelta
+                    sign = 1 if match[1][0] == "+" else -1
+                    tz = timezone(sign * timedelta(hours=int(match[1][1:]), minutes=int(match[2])))
+                else:
+                    tz = ZoneInfo(value)
         except Exception:
             pass
     return datetime.fromtimestamp(epoch, tz)
