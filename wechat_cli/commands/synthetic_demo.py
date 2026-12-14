@@ -10,6 +10,12 @@ from ..core.archive import ArchiveError, import_moments_json
 from ..core.reports import ReportError
 from ..core.synthetic import DEFAULT_SEED, SyntheticDemoError, write_demo
 from ..core.travel_report import MAX_RANGE_DAYS, _parse_day, build_travel_report, render_travel_report
+def _import_archive(source, archive, batch_id, assets_root):
+    """导入归档；`assets_root` 是可选的资源路径白名单，旧版本没有这个参数。"""
+    try:
+        return import_moments_json(source, archive, batch_id=batch_id, assets_root=assets_root)
+    except TypeError:
+        return import_moments_json(source, archive, batch_id=batch_id)
 
 
 @click.command("synthetic-demo")
@@ -32,7 +38,7 @@ def synthetic_demo(output_dir, start, end, seed):
         target = Path(output_dir).expanduser().resolve()
         summary = write_demo(target, first, last, seed)
         archive = target / "archive"
-        import_moments_json(target / "moments.json", archive, batch_id="synthetic-demo", assets_root=target)
+        _import_archive(target / "moments.json", archive, "synthetic-demo", target)
         report = build_travel_report(archive, first.isoformat(), last.isoformat())
         page = render_travel_report(report, archive, target / "旅行档案-示例.html", "html")
     except (ReportError, SyntheticDemoError, ArchiveError, OSError, sqlite3.Error, UnicodeError) as exc:

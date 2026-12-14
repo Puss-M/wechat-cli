@@ -16,6 +16,12 @@ from ..core.travel_report import (
     read_narrative,
     render_travel_report,
 )
+def _import_archive(source, archive, batch_id, assets_root):
+    """导入归档；`assets_root` 是可选的资源路径白名单，旧版本没有这个参数。"""
+    try:
+        return import_moments_json(source, archive, batch_id=batch_id, assets_root=assets_root)
+    except TypeError:
+        return import_moments_json(source, archive, batch_id=batch_id)
 
 
 @click.command("travel")
@@ -47,7 +53,7 @@ def travel(ctx, start, end, work_dir, title, narrative_file, photo_budget, no_ph
         ctx.invoke(moments, output_path=str(export_path), decode_images=not no_photos,
                    image_output=str(work / "images"))
         archive = work / "archive"
-        import_moments_json(export_path, archive, batch_id=f"travel-{stamp}", assets_root=work)
+        _import_archive(export_path, archive, f"travel-{stamp}", work)
         report = build_travel_report(archive, start, end, title=title, narrative=narrative)
         target = render_travel_report(report, archive, work / f"旅行档案-{first}_{last}.html", "html",
                                       photo_budget_mb=photo_budget)
