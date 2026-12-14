@@ -54,6 +54,7 @@ def cli(ctx, config_path):
       wechat-cli search "你好" --limit 50           # 全局搜索
       wechat-cli contacts --query "李"              # 搜索联系人
       wechat-cli new-messages                       # 获取增量新消息
+      wechat-cli travel --start 2026-06-01 --end 2026-09-30 --open   # 把自己的朋友圈做成旅行档案
     """
     # init/version and help do not need an initialized AppContext.
     if ctx.invoked_subcommand in ("init", "version"):
@@ -78,6 +79,8 @@ from .commands.search import search
 from .commands.sessions import sessions
 from .commands.stats import stats
 from .commands.unread import unread
+from .commands.travel import travel
+from .commands.synthetic_demo import synthetic_demo
 
 cli.add_command(init)
 cli.add_command(archive_moments)
@@ -95,6 +98,8 @@ cli.add_command(unread)
 cli.add_command(favorites)
 cli.add_command(moments)
 cli.add_command(moments_ui)
+cli.add_command(travel)
+cli.add_command(synthetic_demo)
 
 
 if __name__ == "__main__":

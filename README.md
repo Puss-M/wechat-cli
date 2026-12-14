@@ -7,7 +7,7 @@
 
 A free, local command-line tool for your own WeChat data.
 
-> **v1.0.0.** The public source repository is [Puss-M/wechat-cli](https://github.com/Puss-M/wechat-cli). Source ZIP and wheel downloads are provided; PyPI and npm publication are not included yet.
+> **v1.0.3.** The public source repository is [Puss-M/wechat-cli](https://github.com/Puss-M/wechat-cli). Source ZIP and wheel downloads are provided; PyPI and npm publication are not included yet.
 
 > [!IMPORTANT]
 > **For personal backup of your own data only.** This tool reads data cached on your own computer for your own WeChat account, for personal record backup and migration. Do not use it to export other people's data, bypass platform restrictions, or for any commercial or ToS-violating purpose. Use at your own risk; the author is not responsible for misuse.
@@ -85,6 +85,43 @@ wechat-cli moments --decode-images --auto-image-key --image-limit 1 --image-outp
 The decoder derives the key from local metadata and cache files mapped to the current account’s own posts. If the installed WeChat build uses a different scheme, it can optionally use the local wx_key extension or a key supplied with --image-key-file. Key discovery does not read other Moments image files. Output includes a manifest listing successful and failed files.
 
 After confirming a sample image, remove the limit to process all matching images. A missing cache file, missing image ID, or uncached post can result in an image being omitted.
+
+### Turn your own Moments into a travel archive
+
+The travel archive reads your own Moments from a date range, groups located posts into trips and places, and writes a self-contained web page you can open offline. Photos are pulled from the archive and embedded as data URIs (8 MB budget by default, `--photo-budget 0` to embed none). The page references no external fonts, scripts or images, and never goes online.
+
+One command does export, archive and build (run `wechat-cli init` first):
+
+~~~powershell
+wechat-cli travel --start 2026-06-01 --end 2026-09-30 --open
+~~~
+
+Output lands in `~/.wechat-cli/travel/<start>_<end>/`; running it again reuses the same archive. If you already have an archive:
+
+~~~powershell
+wechat-cli report --archive-dir .\my-moments-archive --kind travel --start 2026-06-01 --end 2026-09-30
+~~~
+
+Omit `--start` and `--end` to use the earliest and latest dated post in the archive. `--narrative-file` takes your own notes (UTF-8, blank-line separated paragraphs) and places them verbatim under “作者手记”; the tool never writes feelings or narrative for you.
+
+Rules and limits:
+
+- Only posts verified as your own are included (XML author check, or a UI capture you confirmed). Undated, unverified, or out-of-range posts are counted in the page's data notes rather than silently dropped.
+- The home city is the most frequent located city (at least two posts, and a unique maximum). Consecutive posts away from it form a trip; posting back home or a gap over 7 days ends it. Trips are inferred from location tags, not a real route, and posts without a location take no part.
+- A photo is skipped when it exceeds 2 MB, is not JPEG/PNG/GIF/WebP, or would exceed the budget. The page states how many were skipped and why.
+- The page contains your own Moments text, places and photos. It stays on your machine; read it before sharing it.
+
+To see the result without exporting anything, generate a fully invented sample:
+
+~~~powershell
+wechat-cli synthetic-demo --output-dir .\travel-demo --start 2026-06-01 --end 2026-09-30
+~~~
+
+The sample carries `synthetic` markers, shows a banner on the page, and is never treated as your Moments once a real post enters the same archive.
+
+A finished example is up at **<https://travel.gofintech.cn/>**, built from synthetic data; the same files are in [`docs/travel-demo/`](docs/travel-demo/).
+
+> This feature currently lives on the `feat/travel-archive` branch and is not merged into `main` yet.
 
 ### Other commands
 
