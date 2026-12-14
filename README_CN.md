@@ -133,6 +133,10 @@ wechat-cli synthetic-demo --output-dir .\travel-demo --start 2026-06-01 --end 20
 
 示例目录里有 `moments.json`、程序生成的图片、一个归档和 `旅行档案-示例.html`。示例记录都标记为 `synthetic`，页面顶部会显示“合成示例数据”；归档里一旦出现真实记录，合成记录就不会再被当作本人朋友圈。
 
+想直接看完成品，不用装任何东西：**<https://travel.gofintech.cn/>** 是一份用合成数据做成的示例档案，附三步上手指引。同一份示例也在仓库里：[`docs/travel-demo/`](docs/travel-demo/)，可以下载后离线打开。
+
+> 注意：本功能目前在 `feat/travel-archive` 分支上，尚未合入 `main`。用上面的源码包安装时，请确认分支或等待合并。
+
 ### 保存可查看的图片
 
 有两种可选方式：
